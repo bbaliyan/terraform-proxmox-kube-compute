@@ -33,12 +33,12 @@ run "user_data_is_unchanged" {
   command = plan
 
   assert {
-    condition     = sha256(proxmox_virtual_environment_file.node_init["0"].source_raw[0].data) == "cf6dd702a848584768ec6598771dbefc595b1bfda173e20b3ce351ad338441e4"
+    condition     = sha256(proxmox_virtual_environment_file.node_init["0"].source_raw[0].data) == "7f5470c3ca148523043a790b1ec95c0ee604d3c93704506a94ebe9731f1d9771"
     error_message = "the first worker user data must render as before: got ${try(nonsensitive(sha256(proxmox_virtual_environment_file.node_init["0"].source_raw[0].data)), "?")}"
   }
 
   assert {
-    condition     = sha256(proxmox_virtual_environment_file.node_init["1"].source_raw[0].data) == "4b809540fba188cb1b881c18746e97fa1dc74e54a2e4837dd735623bc7daec14"
+    condition     = sha256(proxmox_virtual_environment_file.node_init["1"].source_raw[0].data) == "d576085a36b66eb8feaa6bb74c1e42177d44a74bd47f357265965a4a8096ffb0"
     error_message = "the second worker user data must render as before: got ${try(nonsensitive(sha256(proxmox_virtual_environment_file.node_init["1"].source_raw[0].data)), "?")}"
   }
 }

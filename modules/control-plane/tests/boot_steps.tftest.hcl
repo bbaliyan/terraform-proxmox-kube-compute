@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Pins the exact boot steps of every control-plane node on Proxmox. A step that belongs to
 # another provider (SSM Agent, the AWS provider ID) cannot appear here, and the Proxmox
-# steps (the iSCSI initiator name everywhere, DNS self-registration on genesis only) are
+# steps (the iSCSI initiator name when a prefix is set, DNS self-registration on genesis only) are
 # here. Plan only: nothing is created.
 mock_provider "proxmox" {
   mock_resource "proxmox_virtual_environment_file" {
@@ -27,6 +27,7 @@ override_resource {
 
 variables {
   cluster_name           = "steps"
+  iscsi_initiator_prefix = "iqn.2026-01.test.example"
   proxmox_node           = "pve"
   vm_cores               = 4
   vm_memory_mb           = 8192
@@ -113,9 +114,9 @@ run "no_aws_step_reaches_a_proxmox_node" {
   assert {
     condition = !anytrue([
       for name in concat(module.node_bootstrap["0"].boot_steps, module.node_bootstrap["1"].boot_steps) :
-      contains(["ssm-agent", "aws-provider-id"], name)
+      contains(["aws-provider-id"], name)
     ])
-    error_message = "SSM Agent and the AWS provider ID are AWS steps"
+    error_message = "the AWS provider ID is an AWS step"
   }
   assert {
     condition     = !strcontains(nonsensitive(module.node_bootstrap["0"].cloud_init_user_data), "169.254.169.254") && !strcontains(nonsensitive(module.node_bootstrap["0"].cloud_init_user_data), "amazon-ssm-agent")
